@@ -12,6 +12,14 @@ import {
 
 const dataset = data as DataSet;
 const MAX_QUESTIONS = 8;
+const ADSENSE_CLIENT = "ca-pub-3767406092983177";
+const ADSENSE_SLOT = "5092914036";
+
+declare global {
+  interface Window {
+    adsbygoogle?: unknown[];
+  }
+}
 
 type Stage = "home" | "question" | "result";
 
@@ -43,6 +51,18 @@ export default function Page() {
       setStage("result");
     }
   }, [stage, nextQuestionIndex]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") {
+      return;
+    }
+    try {
+      window.adsbygoogle = window.adsbygoogle || [];
+      (window.adsbygoogle as unknown[]).push({});
+    } catch {
+      // Ad blockers can break adsbygoogle; ignore quietly.
+    }
+  }, [stage]);
 
   const start = () => {
     setStage("question");
@@ -158,6 +178,21 @@ export default function Page() {
             </button>
           </div>
         )}
+
+        <div className="ad-slot">
+          <ins
+            className="adsbygoogle"
+            style={{ display: "block" }}
+            data-ad-client={ADSENSE_CLIENT}
+            data-ad-slot={ADSENSE_SLOT}
+            data-ad-format="auto"
+            data-full-width-responsive="true"
+          />
+        </div>
+
+        <footer className="footer">
+          <a href="/privacy">プライバシーポリシー</a>
+        </footer>
       </section>
     </main>
   );
